@@ -1,0 +1,5 @@
+/* 浮窗本体样式在 content.js 的 shadow root 内（PANEL_CSS），
+   这里仅保护宿主节点不被页面 CSS 移位/隐藏 */
+#wordpal-shadow-host {
+  all: initial !important;
+}

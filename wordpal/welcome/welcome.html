@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>欢迎使用 WordPal 词伴</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #f5f6fa; color: #1a1a1a;
+    font: 14px/1.7 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 620px; margin: 0 auto; padding: 48px 24px 60px; }
+  .hero { text-align: center; margin-bottom: 28px; }
+  .hero img { width: 72px; height: 72px; }
+  .hero h1 { font-size: 24px; margin: 14px 0 6px; }
+  .hero p { color: #888; margin: 0; }
+  .feats {
+    display: flex; gap: 10px; margin-bottom: 26px;
+  }
+  .feat {
+    flex: 1; background: #fff; border-radius: 12px; padding: 14px 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05); font-size: 12.5px; color: #555; text-align: center;
+  }
+  .feat b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .panel {
+    background: #fff; border-radius: 14px; padding: 22px 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05); margin-bottom: 16px;
+  }
+  .panel.rec { border: 1.5px solid #4a7ddb; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  .tag {
+    font-size: 11px; font-weight: 500; color: #fff; background: #4a7ddb;
+    border-radius: 6px; padding: 2px 8px; margin-left: 8px; vertical-align: middle;
+  }
+  ol { margin: 8px 0 14px; padding-left: 20px; color: #555; font-size: 13px; }
+  ol a { color: #4a7ddb; }
+  input[type=password] {
+    border: 1px solid #ddd; border-radius: 8px; padding: 9px 12px;
+    font-size: 13px; width: 100%; font-family: inherit;
+  }
+  .btnrow { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  button {
+    border: none; border-radius: 8px; padding: 9px 22px;
+    font-size: 13px; cursor: pointer; font-weight: 600;
+  }
+  .btn-primary { background: #4a7ddb; color: #fff; }
+  .btn-primary:hover { background: #3d6bc5; }
+  .btn-ghost { background: #f0f0f0; color: #555; }
+  .ok { color: #239b56; font-size: 13px; font-weight: 600; }
+  .err { color: #c0392b; font-size: 12px; }
+  .hint { color: #aaa; font-size: 12px; }
+  .done { text-align: center; padding: 10px 0 4px; }
+  .done .big { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <img src="../icons/icon128.png" alt="WordPal">
+    <h1>欢迎使用 WordPal 词伴</h1>
+    <p>翻译是入口，学习是目的。</p>
+  </div>
+
+  <div class="feats">
+    <div class="feat"><b>划词即查</b>网页上划选任何单词句子，立刻弹出学习卡片</div>
+    <div class="feat"><b>查过即记</b>查过的词自动进生词库，SM-2 间隔重复安排复习</div>
+    <div class="feat"><b>到期复习</b>打开新标签页，就是为你排好的复习卡</div>
+    <div class="feat"><b>数据可迁移</b>学习数据全在本地，一键备份/迁移给 AI，换机不丢</div>
+  </div>
+
+  <div id="setup">
+    <div class="panel rec">
+      <h2>① 配置免费大模型 Key<span class="tag">推荐 · 2 分钟</span></h2>
+      <ol>
+        <li>打开 <a href="https://www.bigmodel.cn" target="_blank" rel="noopener">bigmodel.cn</a> 注册（手机号即可）</li>
+        <li>进入「API Keys」复制你的 Key（GLM-4-Flash 模型<b>免费</b>）</li>
+        <li>粘贴到下面，点保存</li>
+      </ol>
+      <input type="password" id="key" placeholder="粘贴 API Key，其余配置已预填好">
+      <div class="btnrow">
+        <button class="btn-primary" id="btnSave">保存并开始</button>
+        <span class="err" id="err" style="display:none"></span>
+      </div>
+      <div class="hint" style="margin-top:10px">大模型让卡片带语境释义和记忆提示，效果最好。Key 只存在你自己浏览器里，直连智谱，不经过任何第三方。</div>
+    </div>
+
+    <div class="panel">
+      <h2>② 先不配置</h2>
+      <div class="hint" style="margin-bottom:12px">可以用 Google 机翻兜底（需海外网络），但只有翻译、没有学习卡片内容。随时能在设置页补配 Key。</div>
+      <button class="btn-ghost" id="btnSkip">直接使用 →</button>
+    </div>
+
+    <div class="panel">
+      <h2>③ 从备份恢复<span class="tag" style="background:#8a94a6">换机 / 重装</span></h2>
+      <div class="hint" style="margin-bottom:12px">老用户选这里：导入之前导出的备份 JSON 或 Agent 迁移包（.md），词条、复习进度、设置全部恢复，较新优先合并、进度不回退。</div>
+      <div class="btnrow" style="margin-top:0">
+        <button class="btn-ghost" id="btnImport">选择备份文件…</button>
+        <input type="file" id="file" accept=".json,.md" style="display:none">
+        <span id="impMsg" class="hint"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel done" id="done" style="display:none">
+    <div class="big">✓ 配置完成</div>
+    <div class="hint" style="margin-bottom:14px">去任意英文页面（比如 GitHub）划一个单词试试——查过的词，明天新标签页见。</div>
+    <button class="btn-primary" id="btnClose">开始使用</button>
+  </div>
+</div>
+<script src="welcome.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">WordPal 词伴</string>
+    <string name="title_activity_main">WordPal 词伴</string>
+    <string name="package_name">com.wordpal.app</string>
+    <string name="custom_url_scheme">com.wordpal.app</string>
+</resources>

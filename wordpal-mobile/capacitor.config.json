@@ -1,0 +1,9 @@
+{
+  "appId": "com.wordpal.app",
+  "appName": "WordPal 词伴",
+  "webDir": "www",
+  "backgroundColor": "#f5f6fa",
+  "android": {
+    "allowMixedContent": true
+  }
+}

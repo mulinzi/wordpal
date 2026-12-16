@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6fa">
+<title>WordPal 词伴 · 复习</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: #f5f6fa; color: #1a1a1a;
+    font: 16px/1.7 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    user-select: none;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); min-height: 100vh; display: flex; flex-direction: column; }
+  .brand { font-size: 15px; font-weight: 700; color: #4a7ddb; margin-bottom: 14px; }
+  .card {
+    background: #fff; border-radius: 18px; padding: 22px;
+    box-shadow: 0 2px 14px rgba(0,0,0,.06);
+  }
+  .hidden { display: none !important; }
+
+  /* ---- 首页 ---- */
+  .due-num { font-size: 56px; font-weight: 800; color: #4a7ddb; line-height: 1.1; }
+  .due-label { color: #888; font-size: 14px; margin-bottom: 4px; }
+  .streak-line { color: #666; font-size: 13px; margin: 10px 0 20px; }
+  .btn {
+    display: block; width: 100%; border: none; border-radius: 14px; padding: 15px;
+    font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 12px; font-family: inherit;
+  }
+  .btn-primary { background: #4a7ddb; color: #fff; }
+  .btn-primary:active { background: #3d6bc5; }
+  .btn-ghost { background: #eef1f7; color: #555; }
+  .btn-ghost:active { background: #e2e7f0; }
+  .btn:disabled { opacity: .45; }
+  .rowline { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: #666; font-size: 14px; }
+  .timegrid { display: flex; gap: 8px; margin-top: 10px; }
+  .timegrid input {
+    flex: 1; min-width: 0; border: 1px solid #e3e6ee; border-radius: 10px;
+    padding: 9px 6px; font-size: 14px; font-family: inherit; background: #fafbfd; color: #333;
+  }
+  .hint { color: #aaa; font-size: 12px; margin-top: 14px; line-height: 1.6; }
+
+  /* ---- 复习 ---- */
+  .progress { color: #999; font-size: 13px; margin-bottom: 12px; }
+  .word-card { min-height: 320px; display: flex; flex-direction: column; }
+  .wc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .lang-badge { background: #eef3fd; color: #4a7ddb; border-radius: 6px; padding: 1px 8px; font-size: 11px; font-weight: 600; }
+  .origin-badge { background: #f3e8fd; color: #8e44ad; border-radius: 6px; padding: 1px 8px; font-size: 11px; }
+  .wc-word { font-size: 32px; font-weight: 800; line-height: 1.3; word-break: break-all; }
+  .wc-phonetic { color: #999; font-size: 15px; margin-top: 2px; }
+  .wc-speak { background: none; border: none; font-size: 22px; cursor: pointer; padding: 4px; }
+  .wc-src { color: #666; font-size: 13px; margin-top: 8px; }
+  .wc-back { margin-top: 14px; border-top: 1px dashed #eee; padding-top: 14px; font-size: 15px; }
+  .wc-back .sec { margin-bottom: 10px; }
+  .wc-back .sec-title { color: #4a7ddb; font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+  .wc-sense { color: #333; }
+  .wc-sense .pos { color: #999; font-size: 13px; margin-right: 4px; }
+  .wc-ctx { color: #777; font-size: 13px; font-style: italic; }
+  .flip-zone { flex: 1; display: flex; align-items: flex-end; justify-content: center; padding-top: 18px; }
+  .flip-hint { color: #bbb; font-size: 13px; }
+  .grades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+  .grade { border: none; border-radius: 12px; padding: 13px 0; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .g1 { background: #fde8e8; color: #c0392b; }
+  .g3 { background: #fef3e0; color: #d68910; }
+  .g4 { background: #e8f4fd; color: #2e86c1; }
+  .g5 { background: #e8f8ee; color: #239b56; }
+  .grade:active { filter: brightness(.93); }
+
+  /* ---- 完成 ---- */
+  .done-emoji { font-size: 56px; text-align: center; margin: 30px 0 10px; }
+  .done-text { text-align: center; font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+  .done-sub { text-align: center; color: #888; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 首页 -->
+  <div id="home">
+    <div class="brand">📖 WordPal 词伴 · 手机复习</div>
+    <div class="card">
+      <div class="due-label">待复习</div>
+      <div class="due-num" id="dueNum">…</div>
+      <div class="streak-line" id="streakLine"></div>
+      <button class="btn btn-primary" id="btnStart">开始复习</button>
+      <button class="btn btn-ghost" id="btnImport">导入电脑端备份…</button>
+      <button class="btn btn-ghost" id="btnExport">导出备份（传回电脑）</button>
+      <label class="rowline"><input type="checkbox" id="autoSpeak" checked> 翻牌后自动朗读</label>
+      <label class="rowline"><input type="checkbox" id="notifyReview" checked> 送词通知（每天定时推一个到期词）</label>
+      <details class="rowline" style="display:block">
+        <summary style="cursor:pointer">⚙️ 推送时间（点开展开，留空的时段不推）</summary>
+        <div class="timegrid">
+          <input type="time" id="nt0"><input type="time" id="nt1">
+          <input type="time" id="nt2"><input type="time" id="nt3">
+        </div>
+      </details>
+      <div class="hint">
+        送词通知：按上面时段各推一个到期词——通知只展示单词，点一下直接翻到这张卡片，在 App 里翻牌评分。<br>
+        数据互通（手动）：电脑扩展 → 设置页「备份全部数据」→ 文件传到手机 → 这里导入；复习完点「导出备份」传回电脑 → 扩展「恢复备份」——进度按较新合并，不会回退。
+      </div>
+    </div>
+  </div>
+
+  <!-- 复习 -->
+  <div id="review" class="hidden">
+    <div class="progress" id="progress"></div>
+    <div class="card word-card" id="wordCard">
+      <div class="wc-head" id="wcBadges"></div>
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+        <div>
+          <div class="wc-word" id="wcWord"></div>
+          <div class="wc-phonetic" id="wcPhonetic"></div>
+        </div>
+        <button class="wc-speak" id="wcSpeak" title="朗读">🔊</button>
+      </div>
+      <div class="wc-src" id="wcSrc"></div>
+      <div class="wc-back hidden" id="wcBack">
+        <div class="sec" id="secSenses"><div class="sec-title">释义</div><div id="wcSenses"></div></div>
+        <div class="sec hidden" id="secCtxMeaning"><div class="sec-title">💡 在此句中</div><div id="wcCtxMeaning"></div></div>
+        <div class="sec hidden" id="secTip"><div class="sec-title">🧠 记忆提示</div><div id="wcTip"></div></div>
+        <div class="sec hidden" id="secCtx"><div class="wc-ctx" id="wcCtx"></div></div>
+      </div>
+      <div class="flip-zone" id="flipZone"><span class="flip-hint">点击卡片翻面</span></div>
+    </div>
+    <div class="grades hidden" id="grades">
+      <button class="grade g1" data-q="1">不认识</button>
+      <button class="grade g3" data-q="3">模糊</button>
+      <button class="grade g4" data-q="4">认识</button>
+      <button class="grade g5" data-q="5">秒杀</button>
+    </div>
+  </div>
+
+  <!-- 完成 -->
+  <div id="done" class="hidden">
+    <div class="done-emoji">🎉</div>
+    <div class="done-text" id="doneText"></div>
+    <div class="done-sub" id="doneSub"></div>
+    <button class="btn btn-primary" id="btnHome">返回首页</button>
+    <button class="btn btn-ghost" id="btnExport2">导出备份（进度传回电脑）</button>
+  </div>
+
+</div>
+<input type="file" id="importFile" accept=".json,application/json" style="display:none">
+<script type="module" src="app.js"></script>
+</body>
+</html>

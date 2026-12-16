@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "WordPal 词伴 — 划词翻译与英语学习",
+  "version": "0.27.3",
+  "description": "划词即查，查过即记，到期复习。翻译是入口，学习是目的。",
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content/content.js"
+      ],
+      "css": [
+        "content/content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "WordPal 词伴",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "options/options.html",
+  "chrome_url_overrides": {
+    "newtab": "newtab/newtab.html"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjXxWcEByYghpz08n6qutXkDJZpsL12n5MnmcIBb1+vgixlzQa79XLlOfKEBBmohpz8K9raPllzXmRXmVZvTQ506LSO0lR4LNpdz98fQlEERN6Bcpmsi581plYjoXgg12HFyMF6Oo9Y2ZjtSBEkh4N/6ZaYarSrT5sHaYY0AkdF3MG+fXmrmH900nC5MXbJrugo/woKZWAMzAIegWLcKUiYzS9N9tKPfvDrelj3EN8tuXAY1OWT94dRN1iNR88Ph/VlmeJ9ROYUG5AHoNXmrh0kGv4cwzmhxBGCfwEmaX1cLIDVIrgKPpIgCkELz6p+O/tJnIah7h7nj+X99I6XAz6QIDAQAB",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

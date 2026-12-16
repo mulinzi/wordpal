@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>WordPal 设置与生词管理</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #f5f6fa; color: #1a1a1a;
+    font: 14px/1.7 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 32px 24px 60px; }
+  h1 { font-size: 20px; margin: 0 0 24px; }
+  h2 { font-size: 15px; margin: 0 0 14px; }
+  .panel {
+    background: #fff; border-radius: 14px; padding: 22px 26px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05); margin-bottom: 22px;
+  }
+  .tag {
+    font-size: 11px; font-weight: 500; color: #4a7ddb; background: #eef3fd;
+    border-radius: 6px; padding: 2px 8px; margin-left: 8px; vertical-align: middle;
+  }
+  .state { font-size: 11px; font-weight: 500; margin-left: 8px; vertical-align: middle; }
+  .state.ok { color: #239b56; }
+  .state.no { color: #bbb; }
+  .row { display: flex; align-items: center; gap: 12px; margin: 12px 0; flex-wrap: wrap; }
+  .row label { min-width: 120px; color: #555; }
+  input[type=text], input[type=password], input[type=number], select {
+    border: 1px solid #ddd; border-radius: 8px; padding: 8px 12px;
+    font-size: 13px; width: 280px; font-family: inherit;
+  }
+  input[type=number] { width: 90px; }
+  input[type=checkbox] { width: 16px; height: 16px; }
+  .hint { color: #aaa; font-size: 12px; }
+  .hint a { color: #4a7ddb; }
+  button {
+    border: none; border-radius: 8px; padding: 8px 20px;
+    font-size: 13px; cursor: pointer; font-weight: 600;
+  }
+  .btn-primary { background: #4a7ddb; color: #fff; }
+  .btn-primary:hover { background: #3d6bc5; }
+  .btn-ghost { background: #f0f0f0; color: #555; }
+  .save-ok { color: #239b56; font-size: 12px; margin-left: 8px; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #f0f0f0; }
+  th { color: #999; font-weight: 500; font-size: 12px; }
+  td.translation { color: #666; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge { display: inline-block; border-radius: 6px; padding: 1px 8px; font-size: 11px; }
+  .st-new { background: #eef; color: #66c; }
+  .st-learning { background: #fef3e0; color: #d68910; }
+  .st-review { background: #e8f4fd; color: #2e86c1; }
+  .st-mastered { background: #e8f8ee; color: #239b56; }
+  .st-reverse { background: #f3e8fd; color: #8e44ad; }
+  .star { color: #f5c518; }
+  .srclink { color: #4a7ddb; text-decoration: none; font-size: 11px; }
+  .srclink:hover { text-decoration: underline; }
+  #filter, #langFilter { width: auto; }
+  .del { background: none; color: #ccc; border: none; cursor: pointer; font-size: 14px; padding: 2px 6px; }
+  .del:hover { color: #c0392b; }
+  .empty { text-align: center; color: #bbb; padding: 30px 0; }
+  details.adv { margin-top: 6px; }
+  details.adv summary {
+    cursor: pointer; color: #4a7ddb; font-size: 13px; font-weight: 600;
+    user-select: none; list-style-position: inside;
+  }
+  details.adv summary:hover { text-decoration: underline; }
+  #customPrompt {
+    width: 100%; max-width: 560px; height: 68px; resize: vertical;
+    border: 1px solid #ddd; border-radius: 8px; padding: 8px 12px;
+    font-size: 13px; font-family: inherit; box-sizing: border-box;
+  }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .preset {
+    background: #eef3fd; color: #4a7ddb; border: none; border-radius: 6px;
+    padding: 4px 10px; font-size: 12px; cursor: pointer; font-weight: 500;
+  }
+  .preset:hover { background: #dde8fa; }
+  /* v0.25 侧边栏布局 */
+  .layout { display: flex; gap: 22px; align-items: flex-start; }
+  .sidenav {
+    width: 172px; flex-shrink: 0; position: sticky; top: 24px;
+    background: #fff; border-radius: 14px; padding: 10px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05);
+  }
+  .navitem {
+    display: block; width: 100%; text-align: left; background: none;
+    border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: 600;
+    color: #555; cursor: pointer; margin-bottom: 2px;
+  }
+  .navitem:hover { background: #f0f4fc; }
+  .navitem.active { background: #4a7ddb; color: #fff; }
+  .main { flex: 1; min-width: 0; }
+  .tabpage { display: none; }
+  .tabpage.active { display: block; }
+  .savebar {
+    position: sticky; bottom: 12px; background: #fff; border-radius: 14px;
+    padding: 14px 26px; box-shadow: 0 -2px 14px rgba(0,0,0,.08);
+    display: flex; align-items: center;
+  }
+  /* v0.27 学习画像 */
+  .pstats { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pstat { flex: 1; min-width: 105px; background: #f7f9fe; border-radius: 10px; padding: 12px 8px; text-align: center; }
+  .pstat b { display: block; font-size: 21px; color: #4a7ddb; }
+  .pstat span { font-size: 11px; color: #999; }
+  .pblock { margin-top: 20px; }
+  .pblock h3 { font-size: 13px; margin: 0 0 8px; color: #555; }
+  .dombar { display: flex; align-items: center; gap: 8px; margin: 5px 0; font-size: 12.5px; }
+  .dombar .h { width: 160px; color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dombar .bar { height: 8px; background: #4a7ddb; border-radius: 4px; min-width: 2px; }
+  .dombar .n { color: #aaa; font-size: 11px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: #f0f4fc; border-radius: 6px; padding: 2px 8px; font-size: 12px; color: #445; }
+  .chip b { font-weight: 600; }
+  /* 词条详情弹层 */
+  .wlink { background: none; border: none; padding: 0; font: inherit; font-weight: 700; color: #1a1a1a; cursor: pointer; text-align: left; }
+  .wlink:hover { color: #4a7ddb; text-decoration: underline; }
+  .mask {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(20,24,40,.45); align-items: flex-start; justify-content: center;
+    padding: 6vh 16px 16px; overflow-y: auto;
+  }
+  .mask.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; max-width: 640px; width: 100%;
+    padding: 22px 26px; box-shadow: 0 12px 40px rgba(0,0,0,.25);
+  }
+  .modal .mhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .modal .mword { font-size: 20px; font-weight: 700; }
+  .modal .mphon { color: #999; font-size: 13px; margin-left: 8px; font-weight: 400; }
+  .modal .mtrans { color: #555; margin-top: 4px; }
+  .modal .mclose { background: none; border: none; font-size: 18px; color: #bbb; cursor: pointer; padding: 0 4px; }
+  .modal .mclose:hover { color: #666; }
+  .mstats { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 4px; }
+  .mstat { background: #f7f9fe; border-radius: 8px; padding: 8px 12px; font-size: 12px; color: #888; }
+  .mstat b { display: block; font-size: 16px; color: #4a7ddb; }
+  .msec { margin-top: 16px; }
+  .msec h3 { font-size: 13px; margin: 0 0 8px; color: #555; }
+  .mlog { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; }
+  .mlog li { padding: 8px 0; border-bottom: 1px solid #f3f3f6; font-size: 12.5px; }
+  .mlog li:last-child { border-bottom: none; }
+  .mlog .t { color: #bbb; font-size: 11px; margin-right: 8px; white-space: nowrap; }
+  .mlog .s { color: #666; }
+  .mlog a { color: #4a7ddb; text-decoration: none; font-size: 11px; }
+  .mlog a:hover { text-decoration: underline; }
+  @media (max-width: 720px) {
+    .layout { flex-direction: column; }
+    .sidenav { width: 100%; position: static; display: flex; gap: 4px; overflow-x: auto; }
+    .navitem { width: auto; white-space: nowrap; margin-bottom: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📖 WordPal 词伴 · 设置</h1>
+
+  <div class="layout">
+  <nav class="sidenav">
+    <button class="navitem active" data-tab="engine">🤖 翻译模型设置</button>
+    <button class="navitem" data-tab="learn">🎯 学习设置</button>
+    <button class="navitem" data-tab="vocab">📚 词语库</button>
+    <button class="navitem" data-tab="profile">📊 学习画像</button>
+    <button class="navitem" data-tab="backup">💾 备份与导入</button>
+  </nav>
+  <div class="main">
+
+  <section class="tabpage active" id="page-engine">
+  <div class="panel">
+    <h2>① 翻译引擎</h2>
+    <div class="row">
+      <label>使用哪个引擎</label>
+      <select id="provider">
+        <option value="auto">自动（推荐：有大模型 Key 用大模型，否则用接口）</option>
+        <option value="llm">大模型（效果最好：生成语境释义 + 记忆提示）</option>
+        <option value="baidu">翻译接口 · 百度（国内可用，纯机翻）</option>
+        <option value="gtx">翻译接口 · Google（免配置，需海外网络）</option>
+      </select>
+    </div>
+    <div class="row">
+      <label></label>
+      <span class="hint" style="max-width:560px">
+        <b>大模型</b>：为学习而生——单词卡片带语境释义、记忆提示，句子翻译更自然。<br>
+        <b>翻译接口</b>：传统机器翻译——快、稳定，但没有学习卡片内容。<br>
+        两者分别在下面 ②③ 配置，<b>只配一个就能用</b>；绿色"已配置"徽标表示该引擎可用。
+      </span>
+    </div>
+  </div>
+
+  <div class="panel" id="llmPanel">
+    <h2>② 大模型配置 <span class="tag">推荐 · OpenAI 兼容协议</span><span class="state no" id="llmState">未配置</span></h2>
+    <div class="row">
+      <label>API 地址</label>
+      <input type="text" id="apiBase" placeholder="https://open.bigmodel.cn/api/paas/v4/chat/completions">
+    </div>
+    <div class="row">
+      <label>模型名</label>
+      <input type="text" id="modelName" placeholder="glm-4-flash" style="width:200px">
+      <span class="hint">留空则用默认 glm-4-flash</span>
+    </div>
+    <div class="row">
+      <label>API Key</label>
+      <input type="password" id="apiKey" placeholder="填入后大模型即可用">
+    </div>
+    <div class="row">
+      <label></label>
+      <span class="hint" style="max-width:560px">
+        常见 OpenAI 兼容服务 —— 智谱 GLM-4-Flash（<b>免费</b>：<a href="https://www.bigmodel.cn" target="_blank" rel="noopener">bigmodel.cn</a> 注册→API Keys）·
+        DeepSeek：api.deepseek.com（模型填 deepseek-chat）·
+        Kimi：api.moonshot.cn/v1 ·
+        通义：dashscope.aliyuncs.com/compatible-mode/v1<br>
+        地址<b>只填到域名或 /v1 即可</b>，插件会自动补全 /chat/completions
+      </span>
+    </div>
+  </div>
+
+  <div class="panel" id="apiPanel">
+    <h2>③ 翻译接口配置 <span class="tag">备选 / 兜底</span><span class="state no" id="baiduState">未配置</span></h2>
+    <div class="row">
+      <label>百度翻译</label>
+      <input type="text" id="baiduAppId" placeholder="APP ID" style="width:130px">
+      <input type="password" id="baiduKey" placeholder="密钥" style="width:170px">
+      <span class="hint">国内可用 · 免费 100 万字符/月</span>
+    </div>
+    <div class="row">
+      <label></label>
+      <span class="hint" style="max-width:560px">到 <a href="https://fanyi-api.baidu.com" target="_blank" rel="noopener">fanyi-api.baidu.com</a> 注册 → 开通"通用翻译"标准版 → 在"管理控制台"复制 APP ID 和密钥</span>
+    </div>
+    <div class="row">
+      <label>Google 翻译</label>
+      <span class="hint">无需配置，但服务器在海外——国内网络无法访问，仅海外使用</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>④ 免费词典源 <span class="tag">补充信息 · 免 Key · 可独立开关</span></h2>
+    <div class="row">
+      <label>英语词典</label>
+      <label style="min-width:auto"><input type="checkbox" id="dictDictapi"> dictionaryapi.dev（英英释义 + 音标）</label>
+    </div>
+    <div class="row">
+      <label>日语词典</label>
+      <label style="min-width:auto"><input type="checkbox" id="dictJisho"> Jisho（日语读音/释义 + 单词级日语对照）</label>
+    </div>
+    <div class="row">
+      <label></label>
+      <span class="hint" style="max-width:560px">
+        词典源是免费公共服务，与翻译引擎<b>并行</b>查询；失败自动静默，不拖累主翻译。<br>
+        开启 Jisho 后，「第二语言对照 · 日语」的<b>单词</b>对照优先取词典结果（卡片标注"Jisho 词典"，词典级质量 + 正确假名），查不到才由大模型生成——百度/Google 引擎下同样生效。
+      </span>
+    </div>
+  </div>
+
+  </section>
+
+  <section class="tabpage" id="page-learn">
+  <div class="panel">
+    <h2>学习设置</h2>
+    <div class="row">
+      <label>我在学习</label>
+      <select id="targetLang">
+        <option value="en">英语</option>
+        <option value="ja">日语</option>
+        <option value="ko">韩语</option>
+      </select>
+      <span class="hint">决定划选外文的翻译方向；划中文时走反向查询（见下方开关）</span>
+    </div>
+    <div class="row">
+      <label>第二语言对照</label>
+      <select id="secondLang">
+        <option value="">关闭</option>
+        <option value="ja">日语 🇯🇵</option>
+        <option value="ko">韩语 🇰🇷</option>
+      </select>
+      <span class="hint">实验功能：卡片底部额外显示该语言的对应表达。日语<b>单词</b>对照优先走 Jisho 词典（见 ④，任意引擎可用）；短语/句子对照由大模型生成（仅大模型引擎）</span>
+    </div>
+    <div class="row">
+      <label>行为</label>
+      <label style="min-width:auto"><input type="checkbox" id="autoSave"> 查询过的单词自动加入生词库</label>
+    </div>
+    <div class="row">
+      <label></label>
+      <label style="min-width:auto"><input type="checkbox" id="cacheLookup"> 查过的词直接显示已存卡片（秒出，不再请求大模型）</label>
+      <span class="hint">重复查询 = 复习提醒，瞬时显示并照常累计查询次数；关掉则每次都请求大模型获取最新语境释义（更慢）</span>
+    </div>
+    <div class="row">
+      <label></label>
+      <label style="min-width:auto"><input type="checkbox" id="reverseLookup"> 划选中文时也翻译（中 → 我正在学的语言）</label>
+      <span class="hint">反向查询：读中文时顺手积累"这个说法用外语怎么讲"。日语模式下会自动区分中文与日语汉字词（极少数全日共用汉字词可能误判）</span>
+    </div>
+    <div class="row">
+      <label></label>
+      <label style="min-width:auto"><input type="checkbox" id="autoStar"> 新词自动标记收藏 ★（默认全部收藏）</label>
+      <span class="hint">仅影响新词；手动取消过的收藏不会被改回</span>
+    </div>
+    <div class="row">
+      <label>每日复习上限</label>
+      <input type="number" id="dailyReviewLimit" min="5" max="500" step="5">
+      <span class="hint">词</span>
+    </div>
+    <div class="row">
+      <label></label>
+      <label style="min-width:auto"><input type="checkbox" id="reviewAutoSpeak"> 复习翻牌后自动朗读单词（发音加深记忆）</label>
+      <span class="hint">复习卡上随时可点 🔊 或按 P 重听</span>
+    </div>
+    <div class="row">
+      <label>已删生词保留</label>
+      <select id="tombstoneDays">
+        <option value="0">永久保留（推荐）</option>
+        <option value="30">30 天</option>
+        <option value="7">7 天</option>
+      </select>
+      <span class="hint">删除的词以"墓碑"保留，供将来多设备同步辨认"已删除"；到期后物理清除</span>
+    </div>
+    <details class="adv">
+      <summary>高级 · 自定义附加指令（仅大模型引擎）</summary>
+      <div style="margin-top:10px">
+        <textarea id="customPrompt" maxlength="200" placeholder="例如：记忆提示请用词根词缀拆解；例句请用编程语境"></textarea>
+        <div class="presets">
+          <button class="preset" data-p="记忆提示请做词根词缀拆解">词根词缀</button>
+          <button class="preset" data-p="记忆提示中的例句请使用编程/技术文档语境">技术语境例句</button>
+          <button class="preset" data-p="记忆提示请用中文谐音帮助记忆发音">谐音记忆</button>
+          <button class="preset" data-p="释义优先考研大纲义项，tip 标注常考搭配">考研模式</button>
+        </div>
+        <div class="hint" style="max-width:560px;margin-top:8px">
+          这段文字会<b>追加</b>在大模型请求的末尾，系统主指令始终在代码里、不会被它覆盖——最坏情况是模型不听话导致格式报错（报错会提示你来清空这里）。最多 200 字，只影响大模型引擎，翻译接口不受影响。
+        </div>
+      </div>
+    </details>
+  </div>
+  </section>
+
+  <section class="tabpage" id="page-vocab">
+  <div class="panel" id="vocab">
+    <h2>生词库</h2>
+    <div class="toolbar">
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="text" id="search" placeholder="搜索单词或释义…" style="width:220px">
+        <select id="filter">
+          <option value="">全部</option>
+          <option value="stubborn">🔥 顽固词（查询≥3次）</option>
+          <option value="starred">★ 已收藏</option>
+          <option value="reverse">🔁 反向查询（中→外）</option>
+          <option value="learning">学习中</option>
+          <option value="mastered">已掌握</option>
+        </select>
+        <select id="langFilter">
+          <option value="">全部语言</option>
+          <option value="en">英语</option>
+          <option value="ja">日语</option>
+          <option value="ko">韩语</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-ghost" id="btnImport">导入词表…</button>
+        <button class="btn-ghost" id="btnExport">导出 CSV（可导入 Anki）</button>
+      </div>
+    </div>
+    <input type="file" id="importFile" accept=".csv,.txt,.tsv" style="display:none">
+    <div class="hint" style="margin-bottom:10px">
+      导入支持：WordPal 导出的 CSV 备份 / 每行一个词 / 每行「词,释义」或「词⇥释义」（Anki、欧路单词本等导出的 TXT/CSV）。
+      已在库的词自动跳过，不影响已有学习进度；导入的新词立即可复习。
+    </div>
+    <div id="tableWrap"></div>
+  </div>
+
+  </section>
+
+  <section class="tabpage" id="page-profile">
+  <div class="panel">
+    <h2>📊 学习画像 <span class="hint" id="profileTime"></span></h2>
+    <div id="profileBody"><div class="empty">打开本页时现场统计…</div></div>
+  </div>
+  <div class="panel">
+    <h2>导出给 AI 用</h2>
+    <div class="row">
+      <button class="btn-primary" id="btnProfileMd">下载画像 .md</button>
+      <button class="btn-ghost" id="btnFeedAi">🤖 喂给 AI（复制到剪贴板）</button>
+    </div>
+    <div class="hint" style="max-width:640px">
+      画像只含统计数据，<b>不含 API Key</b>。粘贴给任何一个 AI / Agent，它就知道你英语学到哪、顽固词是哪些、该教你什么——学习数据跟着你走，不被任何 App 锁死。<br>
+      需要<b>完整词库数据</b>给 Agent 接管存储时，用「💾 备份与导入」页的 JSON 备份（公开格式 wordpal-learning-data v1，字段说明见仓库 docs/DATA.md；⚠️ 备份文件含 API Key，给第三方前先删掉 settings 字段）。
+    </div>
+  </div>
+  </section>
+
+  <section class="tabpage" id="page-backup">
+  <div class="panel">
+    <h2>备份与迁移</h2>
+    <div class="row">
+      <button class="btn-primary" id="btnBackup">备份全部数据</button>
+      <button class="btn-ghost" id="btnRestore">恢复备份…</button>
+    </div>
+    <input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
+    <div class="hint" style="max-width:640px">
+      备份为一个 JSON 文件，包含：<b>全部词条</b>（含复习进度、收藏、语境记录）、<b>全部设置</b>（含 API Key）、<b>复习打卡记录</b>。<br>
+      恢复时与现有数据按"较新优先"智能合并——复习进度不会回退，已在库的词不会丢。<br>
+      用途：从旧版本迁移数据 / 换电脑 / 定期存档。⚠️ 备份文件含 API Key，请勿发给他人。
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>迁移给 AI / Agent</h2>
+    <div class="row">
+      <button class="btn-primary" id="btnAgentPack">🤖 导出 Agent 迁移包</button>
+    </div>
+    <div class="hint" style="max-width:640px">
+      一键下载<b>一个自包含 .md 文件</b>：给 AI 的说明书 + 学习画像 + 数据格式规范 + 全量学习数据（词条/进度/语境/查询流水）。<br>
+      把它拖给任何 AI 或 Agent——对方既懂格式、又有数据，迁移一次完成。<b>不含 API Key</b>（设置项整体不进入该文件）。<br>
+      文件尾部的 JSON 单独保存为 .json 后，也能通过「恢复备份」导回 WordPal。
+    </div>
+  </div>
+  </section>
+
+  <div class="savebar" id="savebar">
+    <button class="btn-primary" id="btnSave">保存设置</button>
+    <span class="save-ok" id="saveOk" style="display:none">✓ 已保存</span>
+    <span class="hint" style="margin-left:10px">所有 tab 的设置都由这个按钮统一保存</span>
+  </div>
+
+  </div><!-- /main -->
+  </div><!-- /layout -->
+</div>
+
+<!-- 词条详情弹层：点单词本的词打开 -->
+<div class="mask" id="wordMask">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="mhead">
+      <div>
+        <span class="mword" id="mdWord"></span><span class="mphon" id="mdPhon"></span>
+        <div class="mtrans" id="mdTrans"></div>
+      </div>
+      <button class="mclose" id="mdClose" title="关闭">✕</button>
+    </div>
+    <div class="mstats" id="mdStats"></div>
+    <div class="msec" id="mdCtxSec">
+      <h3>📌 语境记录（最近 10 条）</h3>
+      <ul class="mlog" id="mdCtx"></ul>
+    </div>
+    <div class="msec" id="mdLogSec">
+      <h3>🕘 查询流水（最近 50 次）</h3>
+      <ul class="mlog" id="mdLogs"></ul>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="options.js"></script>
+</body>
+</html>

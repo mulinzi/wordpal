@@ -1,0 +1,23 @@
+# 敏感信息与本地配置
+wordpal-key.pem
+*.pem
+*.jks
+*.keystore
+.env
+.env.*
+local.properties
+
+# 依赖与构建产物
+node_modules/
+.gradle/
+build/
+dist/
+*.apk
+*.zip
+
+# 日志与系统文件
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>WordPal</title>
+<style>
+  body {
+    width: 300px; margin: 0; padding: 16px;
+    font: 14px/1.6 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #1a1a1a;
+  }
+  .header { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+  .due-card {
+    background: linear-gradient(135deg, #4a7ddb, #6a5ae0);
+    border-radius: 12px; color: #fff; text-align: center; padding: 14px 0;
+  }
+  .due-num { font-size: 34px; font-weight: 800; line-height: 1.1; }
+  .due-label { font-size: 12px; opacity: .85; }
+  .stats { text-align: center; color: #999; font-size: 12px; margin: 10px 0 14px; }
+  .streak-line { margin: 10px 0 0; color: #e0245e; font-weight: 600; }
+  .streak-line.cold { color: #bbb; font-weight: 400; }
+  .section { font-size: 12px; color: #999; margin-bottom: 6px; }
+  .recent { list-style: none; margin: 0 0 14px; padding: 0; }
+  .recent li {
+    display: flex; justify-content: space-between; gap: 10px;
+    padding: 5px 0; border-bottom: 1px solid #f2f2f2; font-size: 13px;
+  }
+  .recent li span { color: #888; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .recent li.empty { color: #bbb; justify-content: center; border: none; }
+  .actions { display: flex; gap: 8px; }
+  button {
+    flex: 1; border: none; border-radius: 8px; padding: 9px 0;
+    font-size: 13px; cursor: pointer;
+  }
+  #btnReview { background: #4a7ddb; color: #fff; font-weight: 600; }
+  #btnReview:hover { background: #3d6bc5; }
+  #btnManage, #btnSettings { background: #f0f0f0; color: #555; }
+  #btnManage:hover, #btnSettings:hover { background: #e5e5e5; }
+  #btnMark {
+    width: 100%; margin-top: 8px; background: #fff8e1; color: #8a6d00;
+    border: 1px solid #f0e3a8;
+  }
+  #btnMark:hover { background: #fff3c4; }
+  #btnMark.on { background: #fde8ee; color: #b02a4e; border-color: #f3c2cf; }
+  #btnMark:disabled { opacity: .6; cursor: default; }
+</style>
+</head>
+<body>
+  <div class="header">📖 WordPal 词伴</div>
+  <div class="due-card">
+    <div class="due-num" id="dueNum">–</div>
+    <div class="due-label">今日待复习</div>
+  </div>
+  <div class="stats streak-line" id="streakLine"></div>
+  <div class="stats" id="stats">加载中…</div>
+  <div class="section">最近查询</div>
+  <ul class="recent" id="recent"></ul>
+  <div class="actions">
+    <button id="btnReview">开始复习</button>
+    <button id="btnManage">管理词库</button>
+    <button id="btnSettings">设置</button>
+  </div>
+  <button id="btnMark" title="把当前网页里已在生词库的词标出来：红=顽固词，黄=学习中">🖍 标记本页生词</button>
+  <script src="popup.js"></script>
+</body>
+</html>
